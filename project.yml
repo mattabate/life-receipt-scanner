@@ -1,0 +1,50 @@
+# xcodegen spec for Receipt Scanner (Matt 2026-11-23 01:54: its own iPhone
+# app beside Life, not a door inside it; the name, 02:29). `xcodegen generate`
+# here regenerates Receipts.xcodeproj; edit this, never the .pbxproj. It knows
+# one hub route, POST /api/v1/drop, with a key that can do nothing else: the
+# hub puts the picture and voice note where its drop key points. Nothing the
+# app shows names an agent (02:29: it may go public one day). The ship passes the hub's
+# address and that key as LIFE_HUB_URL and LIFE_DROP_TOKEN; a build without
+# them says "not set up" and keeps its scans.
+name: Receipts
+options:
+  bundleIdPrefix: com.mattabate
+  deploymentTarget:
+    iOS: "26.0"
+  xcodeVersion: "26.0"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    DEVELOPMENT_TEAM: ${LIFE_TEAM_ID}
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    LIFE_HUB_URL: ""
+    LIFE_DROP_TOKEN: ""
+targets:
+  Receipts:
+    type: application
+    platform: iOS
+    sources: [Sources, Resources]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mattabate.receipts
+        PRODUCT_NAME: Receipts
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Receipt Scanner
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        UILaunchScreen: {}
+        UIStatusBarHidden: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSCameraUsageDescription: Receipts you photograph go to the life agents on your own hub.
+        NSMicrophoneUsageDescription: Hold the button to say what the receipt is for; the note goes to your own hub with the picture.
+        NSSpeechRecognitionUsageDescription: Your voice note is turned into words on the phone, so the agents can read it.
+        LifeHubURL: $(LIFE_HUB_URL)
+        LifeDropToken: $(LIFE_DROP_TOKEN)
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: false
