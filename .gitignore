@@ -1,0 +1,7 @@
+# The generated Info.plist, an archive and an ipa all carry the drop key.
+Receipts.xcodeproj/
+Info.plist
+build/
+*.xcconfig
+*.ipa
+*.xcarchive
