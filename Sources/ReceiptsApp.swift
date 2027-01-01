@@ -6,19 +6,20 @@ import SwiftUI
 @main
 struct ReceiptsApp: App {
     @State private var model = Scanner()
+    @Environment(\.scenePhase) private var phase
 
     var body: some Scene {
         WindowGroup {
             CameraScreen(model: model)
                 .preferredColorScheme(.dark)
-                .task {
-                    #if DEBUG
-                    // A simulator has no camera: launched with `-pose review|note|recording|sent|failed`
-                    // it poses that screen to look at.
-                    if let p = UserDefaults.standard.string(forKey: "pose") { return model.pose(p) }
-                    #endif
-                    await model.appear()
+                .onChange(of: phase, initial: true) { _, new in
+                    Task { await model.setActive(new == .active) }
                 }
+                #if DEBUG
+                // A simulator has no camera: launched with `-pose review|note|recording|sent|failed`
+                // it poses that screen to look at.
+                .task { if let p = UserDefaults.standard.string(forKey: "pose") { model.pose(p) } }
+                #endif
         }
     }
 }

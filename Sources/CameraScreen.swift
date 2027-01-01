@@ -14,7 +14,9 @@ struct CameraScreen: View {
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
+            // Black when the app is not in front, so the app switcher shows no frozen view.
             CameraPreview(session: model.camera.session).ignoresSafeArea()
+                .opacity(model.active ? 1 : 0)
             if let d = model.review, let img = UIImage(data: d) {
                 // In an overlay, so the filled picture never widens the screen's layout.
                 Color.clear.overlay { Image(uiImage: img).resizable().scaledToFill() }

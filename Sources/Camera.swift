@@ -33,6 +33,16 @@ final class Camera: NSObject, @unchecked Sendable, AVCapturePhotoCaptureDelegate
         return true
     }
 
+    /// Turns the camera hardware off. A picture still being taken fails.
+    func stop() {
+        queue.async { [self] in
+            if session.isRunning { session.stopRunning() }
+            let c = pending
+            pending = nil
+            c?.resume(throwing: CameraError())
+        }
+    }
+
     func snap() async throws -> Data {
         let raw: Data = try await withCheckedThrowingContinuation { c in
             queue.async { [self] in
