@@ -14,8 +14,10 @@ final class Scanner {
 
     let camera = Camera()
     var cameraOff = false
+    /// The app is in front, not in the app switcher or the background.
+    private(set) var active = false
     /// The picture under review, between the shutter and a send that went.
-    var review: Data?
+    var review: Data? { didSet { Task { await power() } } }
     var recordingSince: Date?
     /// A note recorded for the picture under review.
     var hasNote = false
@@ -37,8 +39,19 @@ final class Scanner {
     var setUp: Bool { HubConfig.current != nil }
     var canClose: Bool { HubConfig.returnURL != nil }
 
-    func appear() async {
+    /// The app came to the front, or left it (the app switcher counts as left).
+    func setActive(_ on: Bool) async {
+        active = on
+        await power()
+    }
+
+    /// The camera runs only while the app is in front and waiting for a
+    /// picture: never in the app switcher, the background or under a review.
+    private func power() async {
+        guard active, review == nil else { return camera.stop() }
         cameraOff = !(await camera.start())
+        // The access prompt can outlast the app being in front.
+        if !active || review != nil { camera.stop() }
     }
 
     func shutter() async {
